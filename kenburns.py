@@ -285,6 +285,12 @@ def build(md_path, fps, seed, strength, output=None, clips=False):
             continue
         ext = os.path.splitext(r["path"])[1].lower()
         r["kind"] = "video" if ext in VIDEO_EXT else "image"
+        if r["kind"] == "video" and not r["path"].endswith("_1080p.mp4"):
+            # use the AI-upscaled copy if one was made with upscale.py
+            stem = os.path.splitext(r["path"])[0].replace("_720p", "")
+            up = stem + "_1080p.mp4"
+            if os.path.isfile(up) and up != r["path"]:
+                r["path"] = up
     if missing:
         raise SystemExit("These files were not found next to the timing file:\n" + "\n".join(missing))
 
